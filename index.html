@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KKU NEXUS | Financial Dashboard</title>
-    <!-- Tailwind CSS -->
+    
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
+    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- FontAwesome -->
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts (Kanit for Thai) -->
+    
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <script>
@@ -31,10 +31,8 @@
 </head>
 <body class="min-h-screen p-4 md:p-6 lg:p-8">
 
-    <!-- Main Container -->
     <main class="max-w-7xl mx-auto">
         
-        <!-- Navbar / Header -->
         <header class="flex flex-col md:flex-row justify-between items-center mb-6 lg:mb-8 glass-panel p-5 lg:p-6 gap-4">
             <div class="flex items-center gap-4 w-full md:w-auto justify-center md:justify-start">
                 <div class="w-12 h-12 rounded-full bg-gradient-to-br from-kkured-400 to-kkured-900 flex items-center justify-center text-white text-xl font-bold shadow-[0_0_15px_rgba(255,77,77,0.5)] shrink-0">
@@ -46,6 +44,11 @@
                 </div>
             </div>
             <div class="flex flex-wrap justify-center md:justify-end gap-3 w-full md:w-auto mt-2 md:mt-0">
+                
+                <select id="month-selector" onchange="filterByMonth(this.value)" class="bg-dark-900 border border-kkured-500/30 text-white text-sm rounded-full px-4 py-2 focus:outline-none focus:border-kkured-500 transition-colors cursor-pointer appearance-none shadow-lg shadow-kkured-900/20">
+                    <option value="">กำลังโหลด...</option>
+                </select>
+
                 <div id="status-indicator" class="flex items-center justify-center gap-2 px-4 py-2 bg-yellow-500/10 border border-yellow-500/30 rounded-full text-yellow-400 text-sm grow md:grow-0">
                     <div class="w-2 h-2 rounded-full bg-yellow-500 pulse"></div>
                     Demo Mode
@@ -56,55 +59,44 @@
             </div>
         </header>
 
-        <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
-            <!-- Card 1: ยอดรวม -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:rotate-12 duration-500"><i class="fa-solid fa-wallet"></i></div>
-                <h3 class="text-gray-400 text-sm font-medium mb-1">ยอดใช้จ่ายรวม (เดือนนี้)</h3>
+                <h3 class="text-gray-400 text-sm font-medium mb-1">ยอดใช้จ่ายรวม (<span id="kpi-month-label">เดือนนี้</span>)</h3>
                 <div class="text-2xl lg:text-3xl font-bold text-white flex items-baseline gap-1">
                     ฿<span id="kpi-total" class="counter">0.00</span>
                 </div>
-                <p class="text-xs text-green-400 mt-2"><i class="fa-solid fa-arrow-trend-down"></i> ลดลงจากเดือนที่แล้ว 12%</p>
             </div>
 
-            <!-- Card 2: ค่าใช้จ่ายรายวัน -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:-rotate-12 duration-500"><i class="fa-solid fa-calendar-day"></i></div>
-                <h3 class="text-gray-400 text-sm font-medium mb-1">ยอดใช้จ่ายวันนี้</h3>
+                <h3 class="text-gray-400 text-sm font-medium mb-1">เฉลี่ยต่อวัน</h3>
                 <div class="text-2xl lg:text-3xl font-bold neon-text flex items-baseline gap-1">
-                    ฿<span id="kpi-today" class="counter">0.00</span>
+                    ฿<span id="kpi-avg" class="counter">0.00</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">เฉลี่ยต่อวัน: ฿<span id="kpi-avg">0.00</span></p>
+                <p class="text-xs text-gray-400 mt-2">ยอดของวันนี้: ฿<span id="kpi-today">0.00</span></p>
             </div>
 
-            <!-- Card 3: จำนวนสลิป -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:rotate-12 duration-500"><i class="fa-solid fa-receipt"></i></div>
                 <h3 class="text-gray-400 text-sm font-medium mb-1">จำนวนสลิปทั้งหมด</h3>
                 <div class="text-2xl lg:text-3xl font-bold text-white flex items-baseline gap-1">
                     <span id="kpi-count" class="counter">0</span> <span class="text-sm text-gray-400 font-normal">รายการ</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">ประมวลผลผ่าน AI สำเร็จ 100%</p>
             </div>
 
-            <!-- Card 4: หมวดหมู่ยอดฮิต -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:-rotate-12 duration-500"><i class="fa-solid fa-fire"></i></div>
                 <h3 class="text-gray-400 text-sm font-medium mb-1">หมวดหมู่ที่จ่ายเยอะสุด</h3>
                 <div class="text-xl lg:text-2xl font-bold text-white mt-1 truncate" id="kpi-top-category">กำลังคำนวณ...</div>
-                <p class="text-xs text-kkured-400 mt-2">ระวังงบบานปลาย!</p>
             </div>
 
-            <!-- Card 5: อัปเดตล่าสุด -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:rotate-12 duration-500"><i class="fa-solid fa-clock-rotate-left"></i></div>
                 <h3 class="text-gray-400 text-sm font-medium mb-1">อัปเดตล่าสุด</h3>
                 <div class="text-xl lg:text-2xl font-bold text-white mt-2" id="kpi-last-update">-</div>
-                <p class="text-xs text-gray-400 mt-2">ดึงข้อมูลแบบ Real-time</p>
             </div>
 
-            <!-- Card 6: รายการจ่ายแพงสุด -->
             <div class="glass-panel p-5 lg:p-6 relative overflow-hidden group">
                 <div class="absolute -right-4 -top-4 text-6xl text-kkured-500/10 transition-transform group-hover:scale-110 group-hover:-rotate-12 duration-500"><i class="fa-solid fa-sack-dollar"></i></div>
                 <h3 class="text-gray-400 text-sm font-medium mb-1">ยอดจ่ายสูงสุดต่อบิล</h3>
@@ -115,16 +107,13 @@
             </div>
         </div>
 
-        <!-- Charts Section -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 mb-6 lg:mb-8">
-            <!-- Line Chart -->
             <div class="glass-panel p-5 lg:p-6 lg:col-span-2">
                 <h2 class="text-base lg:text-lg font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-line text-kkured-500"></i> แนวโน้มการใช้จ่าย (รายวัน)</h2>
                 <div class="h-56 sm:h-72 w-full">
                     <canvas id="trendChart"></canvas>
                 </div>
             </div>
-            <!-- Doughnut Chart -->
             <div class="glass-panel p-5 lg:p-6">
                 <h2 class="text-base lg:text-lg font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-kkured-500"></i> สัดส่วนหมวดหมู่</h2>
                 <div class="h-56 sm:h-72 w-full flex justify-center">
@@ -133,14 +122,9 @@
             </div>
         </div>
 
-        <!-- Data Table Section -->
         <div class="glass-panel p-5 lg:p-6 overflow-hidden">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-                <h2 class="text-base lg:text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-database text-kkured-500"></i> ฐานข้อมูลสลิปล่าสุด</h2>
-                <div class="relative w-full sm:w-auto">
-                    <input type="text" placeholder="ค้นหาร้านค้า..." class="bg-dark-900 border border-gray-700 text-sm rounded-full px-4 py-2 pl-10 focus:outline-none focus:border-kkured-500 text-white w-full sm:w-64 transition-colors">
-                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-500"></i>
-                </div>
+                <h2 class="text-base lg:text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-database text-kkured-500"></i> ประวัติการโอนเงิน (เฉพาะเดือนที่เลือก)</h2>
             </div>
             
             <div class="overflow-x-auto rounded-lg border border-gray-800">
@@ -156,8 +140,7 @@
                         </tr>
                     </thead>
                     <tbody id="table-body">
-                        <!-- Data will be injected here via JS -->
-                    </tbody>
+                        </tbody>
                 </table>
             </div>
         </div>
